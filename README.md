@@ -34,8 +34,8 @@ QueryStore is a modern, edge-native SQL snippet manager built for speed and simp
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/YourUsername/QueryStore_Cloudflare.git
-   cd QueryStore_Cloudflare
+   git clone https://github.com/Partho-Biswas/QueryStore_CF.git
+   cd QueryStore_CF
    ```
 
 2. **Install dependencies**:
