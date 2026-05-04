@@ -38,23 +38,31 @@ app.post('/signup', async (c) => {
 })
 
 app.post('/login', async (c) => {
-  const { username, password } = await c.req.json()
-  const db = c.env.DB;
+  try {
+    if (!c.env.JWT_SECRET) {
+      return c.json({ message: 'Server configuration error: JWT_SECRET not set.' }, 500)
+    }
 
-  const user = await db.prepare('SELECT * FROM users WHERE username = ?')
-    .bind(username)
-    .first();
+    const { username, password } = await c.req.json()
+    const db = c.env.DB;
 
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-    return c.json({ message: 'Invalid credentials.' }, 401)
+    const user = await db.prepare('SELECT * FROM users WHERE username = ?')
+      .bind(username)
+      .first();
+
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return c.json({ message: 'Invalid credentials.' }, 401)
+    }
+
+    const payload = {
+      user: { id: user.id, username: user.username },
+      exp: Math.floor(Date.now() / 1000) + 60 * 60,
+    }
+    const token = await sign(payload, c.env.JWT_SECRET, 'HS256')
+    return c.json({ token, user: { username: user.username } })
+  } catch (error) {
+    return c.json({ message: `Login error: ${error.message}` }, 500)
   }
-
-  const payload = {
-    user: { id: user.id, username: user.username },
-    exp: Math.floor(Date.now() / 1000) + 60 * 60,
-  }
-  const token = await sign(payload, c.env.JWT_SECRET, 'HS256')
-  return c.json({ token, user: { username: user.username } })
 })
 
 // --- Public API Endpoint ---
